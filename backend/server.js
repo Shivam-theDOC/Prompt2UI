@@ -25,6 +25,35 @@ app.post('/chat', async (req, res) => {
   }
 });
 
+// Endpoint for ticket submission
+app.post('/api/tickets', (req, res) => {
+  const { summary, description, priority, project, impactedUsers } = req.body;
+  
+  // TODO: Save ticket to database
+  console.log('Ticket created:', { summary, description, priority, project, impactedUsers });
+  
+  res.json({
+    success: true,
+    ticketId: `TICKET-${Date.now()}`,
+    message: 'Ticket created successfully'
+  });
+});
+
+// Endpoint for leave request submission
+app.post('/api/leave-request', (req, res) => {
+  const { startDate, endDate, leaveType, reason, notify } = req.body;
+  
+  // TODO: Save leave request to database
+  console.log('Leave request submitted:', { startDate, endDate, leaveType, reason, notify });
+  
+  res.json({
+    success: true,
+    requestId: `LEAVE-${Date.now()}`,
+    message: 'Leave request submitted successfully'
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`AG-UI Enterprise Assistant active - A2-UI Protocol enabled`);
 });

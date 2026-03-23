@@ -5,6 +5,7 @@ import AIResponseRenderer from './AIResponseRenderer';
 const ChatPage: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
 
   const sendMessage = async () => {
     if (!input.trim()) return;
@@ -17,6 +18,7 @@ const ChatPage: React.FC = () => {
 
     setMessages(prev => [...prev, userMessage]);
     setInput('');
+    setIsTyping(true);
 
     try {
       const response = await fetch('http://localhost:3000/chat', {
@@ -38,31 +40,114 @@ const ChatPage: React.FC = () => {
       setMessages(prev => [...prev, aiMessage]);
     } catch (error) {
       console.error('Error sending message:', error);
+      // Add error message
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'ai',
+        content: 'Sorry, I encountered an error. Please try again.',
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
     }
   };
 
   return (
     <div className="chat-container">
+      <div className="chat-header">
+        <h1>A2-UI Enterprise Assistant</h1>
+        <p>Intelligent chatbot with structured UI responses</p>
+      </div>
+
       <div className="message-history">
+        {messages.length === 0 && (
+          <div className="welcome-message">
+            <div className="ai-message">
+              <div className="message-bubble">
+                <p>
+                  👋 Hello! I'm your A2-UI Enterprise Assistant. I can help you with:
+                </p>
+                <ul style={{ margin: '8px 0 0 0', paddingLeft: '20px' }}>
+                  <li>Creating support tickets</li>
+                  <li>Applying for leave</li>
+                  <li>Product comparisons</li>
+                  <li>Documentation access</li>
+                </ul>
+                <p style={{ margin: '8px 0 0 0' }}>
+                  Try saying "create ticket" or "apply leave" to see the interactive forms!
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {messages.map(message => (
           <div key={message.id} className={`message ${message.role}-message`}>
-            {message.role === 'user' ? (
-              <p>{message.content}</p>
-            ) : (
-              message.response && <AIResponseRenderer response={message.response} />
-            )}
+            <div className="message-bubble">
+              {message.role === 'user' ? (
+                <p>{message.content}</p>
+              ) : (
+                message.response ? (
+                  <AIResponseRenderer response={message.response} />
+                ) : (
+                  <p>{message.content}</p>
+                )
+              )}
+            </div>
           </div>
         ))}
+
+        {isTyping && (
+          <div className="message ai-message">
+            <div className="message-bubble">
+              <div className="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+
       <div className="input-area">
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-          placeholder="Type your message..."
-        />
-        <button onClick={sendMessage}>Send</button>
+        <div className="message-input-container">
+          <textarea
+            className="message-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyPress}
+            placeholder="Type your message... (Press Enter to send, Shift+Enter for new line)"
+            rows={1}
+            style={{ minHeight: '48px', maxHeight: '120px' }}
+          />
+        </div>
+        <button
+          className="send-button"
+          onClick={sendMessage}
+          disabled={!input.trim() || isTyping}
+        >
+          {isTyping ? (
+            <>
+              <div className="loading-spinner"></div>
+              Sending...
+            </>
+          ) : (
+            <>
+              Send
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13"/>
+              </svg>
+            </>
+          )}
+        </button>
       </div>
     </div>
   );

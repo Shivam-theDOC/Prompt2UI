@@ -20,11 +20,24 @@ const AIResponseRenderer: React.FC<AIResponseRendererProps> = ({ response }) => 
   const [visibleBlocks, setVisibleBlocks] = useState<UIBlock[]>([]);
 
   useEffect(() => {
+    // Clear existing blocks first to prevent duplication
+    setVisibleBlocks([]);
+
+    // Add new blocks with animation delay
     setVisibleBlocks([]);
 
     const timers: number[] = [];
 
     response.ui.forEach((block, index) => {
+      setTimeout(() => {
+        setVisibleBlocks(prev => {
+          // Double-check to prevent any duplicates
+          if (prev.some(existingBlock => existingBlock.blockId === block.blockId)) {
+            return prev;
+          }
+          return [...prev, block];
+        });
+      }, index * 300); // Reduced delay for smoother experience
     const timer= setTimeout(() => {
         setVisibleBlocks(prev => [...prev, block]);
       }, index * 500);
