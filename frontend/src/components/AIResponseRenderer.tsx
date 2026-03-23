@@ -20,11 +20,19 @@ const AIResponseRenderer: React.FC<AIResponseRendererProps> = ({ response }) => 
   const [visibleBlocks, setVisibleBlocks] = useState<UIBlock[]>([]);
 
   useEffect(() => {
+    setVisibleBlocks([]);
+
+    const timers: number[] = [];
+
     response.ui.forEach((block, index) => {
-      setTimeout(() => {
+    const timer= setTimeout(() => {
         setVisibleBlocks(prev => [...prev, block]);
-      }, index * 500); // 500ms delay between blocks
+      }, index * 500);
+      timers.push(timer);
     });
+
+    return () => {timers.forEach(timer => clearTimeout(timer));
+    }
   }, [response]);
 
   return (
