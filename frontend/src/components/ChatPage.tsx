@@ -20,6 +20,7 @@ const ChatPage: React.FC = () => {
     setInput('');
     setIsTyping(true);
 
+
     try {
       const response = await fetch('http://localhost:3000/chat', {
         method: 'POST',

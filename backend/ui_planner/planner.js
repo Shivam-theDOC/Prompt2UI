@@ -18,6 +18,15 @@ function planUi(result) {
     };
   }
 
+  if (resultType === 'form') {
+    return {
+      ui: [
+        { blockId: 'form', type: 'FORM', data: data || {} }
+      ]
+    };
+  }
+
+
   return {
     ui: [
       { blockId: 'text', type: 'TEXT', data: { content: text || 'Response' } }

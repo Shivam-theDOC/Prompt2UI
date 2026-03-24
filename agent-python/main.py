@@ -9,9 +9,15 @@ class AgentRequest(BaseModel):
 
 @app.post("/agent/run")
 def agent_run(req: AgentRequest):
-    result = run_agent(req.message)
-    return {
-        "success": True,
-        "message": req.message,
-        "result": result
-    }
+    try:
+        result = run_agent(req.message)
+        return {
+            "success": True,
+            "message": req.message,
+            "result": result
+        }
+    except Exception as e:
+        return {
+            "success": False,
+            "error": str(e)
+        }

@@ -1,11 +1,23 @@
-const { handlePasswordPolicy, handleAgent } = require('./executor');
+const { detectIntent } = require("./intentDetector")
+const executor = require("./executor")
 
-async function routeMessage(message) {
-  const normalized = (message || '').toLowerCase();
-  if (normalized.includes('change password')) {
-    return handlePasswordPolicy(message);
+exports.routeMessage = async (message) => {
+
+  const { intent } = detectIntent(message);
+
+console.log('Detected intent:', intent);
+
+  if (intent === "POLICY") {
+    return executor.handlePolicy(message)
   }
-  return handleAgent(message);
-}
 
-module.exports = { routeMessage };
+  if (intent === "FLOW") {
+    return executor.handleFlow(message)
+  }
+
+  if (intent === "DATA") {
+    return executor.handleData(message)
+  }
+
+  return executor.handleAgent(message)
+}

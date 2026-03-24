@@ -13,7 +13,6 @@ const INTENT_RULES = [
   }
 ]
 
-
 function scoreIntent(message, keywords) {
   let score = 0
   const lower = message.toLowerCase()

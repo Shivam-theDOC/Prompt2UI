@@ -126,3 +126,7 @@ coverage/
 # Miscellaneous
 *.tgz
 *.tar.gz
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
