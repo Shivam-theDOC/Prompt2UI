@@ -23,52 +23,48 @@ const FormBlock: React.FC<FormBlockProps> = ({ data }) => {
       let endpoint = '';
       let payload = formData;
 
-      // Route to appropriate endpoint based on form type
-      if (data.title === 'Create Ticket') {
-        endpoint = 'http://localhost:3000/api/tickets';
-        // Map form field names to API field names
-        payload = {
-          summary: formData.summary,
-          description: formData.description,
-          priority: formData.priority,
-          project: formData.project,
-          impactedUsers: formData.impactedUsers
-        };
-      } else if (data.title === 'Apply Leave') {
-        endpoint = 'http://localhost:3000/api/leave-request';
-        // Map form field names to API field names
-        payload = {
-          startDate: formData.startDate,
-          endDate: formData.endDate,
-          leaveType: formData.leaveType,
-          reason: formData.reason,
-          notify: formData.notify
-        };
+      // Generic endpoint mapping based on title
+      const endpointMap: Record<string, string> = {
+        'Raise Ticket': 'http://localhost:3000/api/tickets',
+        'Change Password': 'http://localhost:3000/api/change-password',
+        'leave': 'http://localhost:3000/api/leave-request',
+        'Create Ticket': 'http://localhost:3000/api/tickets',
+        'Apply Leave': 'http://localhost:3000/api/leave-request'
+      };
+
+      endpoint = endpointMap[data.title] || '';
+
+      // Basic validation for password confirmation
+      if (data.title === 'Change Password' && formData.newPassword !== formData.confirmPassword) {
+        throw new Error('New password and confirm password do not match');
       }
 
       if (!endpoint) {
         throw new Error('Unknown form type');
       }
 
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+      // const response = await fetch(endpoint, {
+      //   method: 'POST',
+      //   headers: {
+      //     'Content-Type': 'application/json',
+      //   },
+      //   body: JSON.stringify(payload),
+      // });
 
-      if (!response.ok) {
-        throw new Error('Form submission failed');
-      }
+      // if (!response.ok) {
+      //   throw new Error('Form submission failed');
+      // }
 
-      const result = await response.json();
+      // const result = await response.json();
       
-      setSubmitStatus({
-        type: 'success',
-        message: result.message || 'Submitted successfully!'
-      });
-      
+      // setSubmitStatus({
+      //   type: 'success',
+      //   message: result.message || 'Submitted successfully!'
+      // });
+
+      console.log('Form submitted to:', endpoint);
+      console.log('Payload:', payload);
+      alert(`Form submitted to: ${endpoint}\nPayload: ${JSON.stringify(payload)}`);
       
       setFormData({});
     } catch (error) {
@@ -92,6 +88,17 @@ const FormBlock: React.FC<FormBlockProps> = ({ data }) => {
               <input
                 id={field.name}
                 type="text"
+                name={field.name}
+                value={formData[field.name] || ''}
+                onChange={handleChange}
+                required
+                placeholder={`Enter ${field.label.toLowerCase()}`}
+              />
+            )}
+            {field.type === 'password' && (
+              <input
+                id={field.name}
+                type="password"
                 name={field.name}
                 value={formData[field.name] || ''}
                 onChange={handleChange}

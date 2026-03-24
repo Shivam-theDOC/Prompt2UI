@@ -33,7 +33,7 @@ export interface CardListBlockData {
 export interface FormField {
   name: string;
   label: string;
-  type: 'text' | 'select' | 'textarea';
+  type: 'text' | 'select' | 'textarea' | 'password';
   options?: string[];
 }
 

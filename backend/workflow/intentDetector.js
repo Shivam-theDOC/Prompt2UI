@@ -1,45 +1,56 @@
-const INTENT_RULES = [
+const INTENTS = [
   {
-    intent: "POLICY",
-    keywords: ["password policy", "leave policy", "vpn setup"],
+    intent: "FLOW_PASSWORD",
+    verbs: ["change", "reset", "update"],
+    objects: ["password", "credentials"]
   },
   {
-    intent: "FLOW",
-    keywords: ["change password", "reset password", "raise ticket", "apply leave"],
+    intent: "FLOW_TICKET",
+    verbs: ["raise", "create", "open"],
+    objects: ["ticket", "issue", "request"]
+  },
+  {
+    intent:"FLOW_LEAVE",
+    verbs: ["apply", "request", "take"],
+    objects: ["leave", "vacation", "time off"]
+  },
+  {
+    intent: "POLICY",
+    keywords: ["policy", "rules", "guidelines"]
   },
   {
     intent: "DATA",
-    keywords: ["show tickets", "my requests", "get details"],
+    keywords: ["data", "report", "information", "stats", "analytics"]
   }
 ]
 
-function scoreIntent(message, keywords) {
-  let score = 0
-  const lower = message.toLowerCase()
-
-  keywords.forEach(keyword => {
-    if (lower.includes(keyword)) score += 1
-  })
-
-  return score
-}
-
 exports.detectIntent = (message) => {
 
-  let bestIntent = "AGENT"
-  let maxScore = 0
+  for (const config of INTENTS) {
 
-  for (const rule of INTENT_RULES) {
-    const score = scoreIntent(message, rule.keywords)
+    // Verb + Object match
+    if (config.verbs && config.objects) {
+      if (matchIntent(message, config)) {
+        return { intent: config.intent, confidence: 1 }
+      }
+    }
 
-    if (score > maxScore) {
-      maxScore = score
-      bestIntent = rule.intent
+    // Keyword match fallback
+    if (config.keywords) {
+      if (config.keywords.some(k => message.toLowerCase().includes(k))) {
+        return { intent: config.intent, confidence: 0.8 }
+      }
     }
   }
 
-  return {
-    intent: bestIntent,
-    confidence: maxScore
-  }
+  return { intent: "AGENT", confidence: 0 }
+}
+
+function matchIntent(message, config) {
+  const text = message.toLowerCase()
+
+  const hasVerb = config.verbs.some(v => text.includes(v))
+  const hasObject = config.objects.some(o => text.includes(o))
+
+  return hasVerb && hasObject
 }

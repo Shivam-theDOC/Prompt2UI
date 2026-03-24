@@ -7,11 +7,11 @@ TOOLS_SCHEMA = [
             "modelB": "string"
         }
     },
-    # {
-    #     "name": "search_documents",
-    #     "description": "Search knowledge base",
-    #     "parameters": {
-    #         "query": "string"
-    #     }
-    # }
+    {
+        "name": "search_documents",
+        "description": "Search knowledge base",
+        "parameters": {
+            "query": "string"
+        }
+    }
 ]
