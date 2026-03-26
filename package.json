@@ -1,0 +1,10 @@
+
+{
+  "scripts": {
+  "dev": "concurrently -n \"BE,FE,PY\" -c \"magenta,cyan,green\" \"npm start --prefix backend\" \"npm run dev --prefix frontend\" \"python -m uvicorn main:app --reload --port 8000 --app-dir agent-python\""
+}
+,
+    "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
