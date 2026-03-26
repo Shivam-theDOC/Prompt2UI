@@ -1,10 +1,16 @@
-
 {
+  "name": "t2ui-project",
+  "version": "1.0.0",
+  "private": true,
   "scripts": {
-  "dev": "concurrently -n \"BE,FE,PY\" -c \"magenta,cyan,green\" \"npm start --prefix backend\" \"npm run dev --prefix frontend\" \"python -m uvicorn main:app --reload --port 8000 --app-dir agent-python\""
-}
-,
-    "devDependencies": {
+"dev": "concurrently --names \"BE,FE,PY\" --prefix \"[{name}]\" --prefix-colors \"magenta,cyan,green\" --kill-others-on-fail --restart-tries 3 \"npm run start:be\" \"npm run start:fe\" \"npm run start:py\"",
+    "start:be": "npm start --prefix backend",
+
+    "start:fe": "npm run dev --prefix frontend",
+
+    "start:py": "uvicorn main:app --reload --port 8000 --app-dir agent-python"
+  },
+  "devDependencies": {
     "concurrently": "^9.2.1"
   }
 }

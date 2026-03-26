@@ -25,32 +25,40 @@ const INTENTS = [
 ]
 
 exports.detectIntent = (message) => {
-
+  
+  let best={ intent:"AGENT", confidence: 0 }
+  
+  
   for (const config of INTENTS) {
-
-    // Verb + Object match
+    
+    let score=0;
+    
     if (config.verbs && config.objects) {
-      if (matchIntent(message, config)) {
-        return { intent: config.intent, confidence: 1 }
-      }
+
+      score=matchIntent(message, config)
     }
 
-    // Keyword match fallback
     if (config.keywords) {
-      if (config.keywords.some(k => message.toLowerCase().includes(k))) {
-        return { intent: config.intent, confidence: 0.8 }
-      }
+      if (config.keywords.some(k => message.toLowerCase().includes(k))) score = 0.7;
     }
-  }
 
-  return { intent: "AGENT", confidence: 0 }
+    console.log("Intent:", config.intent, "score:", score)
+    
+    if (score > 0)
+      best = { intent: config.intent, confidence: score };
+  }
+    
+  return best;
+
 }
 
 function matchIntent(message, config) {
   const text = message.toLowerCase()
 
-  const hasVerb = config.verbs.some(v => text.includes(v))
-  const hasObject = config.objects.some(o => text.includes(o))
+  let score = 0;
 
-  return hasVerb && hasObject
+  if (config.verbs.some(v => text.includes(v)))  score += 0.5;
+  if (config.objects.some(o => text.includes(o)))  score += 0.5;
+
+  return score;
 }

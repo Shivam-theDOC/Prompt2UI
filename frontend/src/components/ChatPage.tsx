@@ -32,6 +32,8 @@ const ChatPage: React.FC = () => {
 
       const data: StructuredUIResponse = await response.json();
 
+      console.log('Received response:', data);
+
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'ai',
@@ -63,7 +65,7 @@ const ChatPage: React.FC = () => {
   return (
     <div className="chat-container">
       <div className="chat-header">
-        <h1>A2-UI Enterprise Assistant</h1>
+        <h1>SISC Enterprise Assistant</h1>
         <p>Intelligent chatbot with structured UI responses</p>
       </div>
 
