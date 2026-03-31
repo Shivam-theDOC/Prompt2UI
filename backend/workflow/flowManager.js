@@ -1,7 +1,7 @@
 const flows = {
   password_flow: require("./flows/passwordFlow"),
-  ticket_flow: require("./flows/ticketFlow"),
-  leave_flow: require("./flows/leaveFlow"),
+  // ticket_flow: require("./flows/ticketFlow"),
+  // leave_flow: require("./flows/leaveFlow"),
 };
 
 const sessions = {};

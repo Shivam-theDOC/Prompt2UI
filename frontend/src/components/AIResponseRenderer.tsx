@@ -1,22 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { UIBlock, StructuredUIResponse } from '../types';
-import TextBlock from './TextBlock';
-import TableBlock from './TableBlock';
-import CardListBlock from './CardListBlock';
-import FormBlock from './FormBlock';
+import { registry } from '../registry/blockRegistry';
 
-const registry: Record<string, React.ComponentType<any>> = {
-  TEXT: TextBlock,
-  TABLE: TableBlock,
-  CARD_LIST: CardListBlock,
-  FORM: FormBlock,
-};
 
 interface AIResponseRendererProps {
   response: StructuredUIResponse;
+  onAction: (action: any) => void;
 }
 
-const AIResponseRenderer: React.FC<AIResponseRendererProps> = ({ response }) => {
+const AIResponseRenderer: React.FC<AIResponseRendererProps> = ({ response, onAction }) => {
   const [visibleBlocks, setVisibleBlocks] = useState<UIBlock[]>([]);
 
   useEffect(() => {
@@ -35,7 +27,7 @@ const AIResponseRenderer: React.FC<AIResponseRendererProps> = ({ response }) => 
       {visibleBlocks.map(block => {
         const Component = registry[block.type];
         if (!Component) return null;
-        return <Component key={block.blockId} data={block.data} />;
+        return <Component key={block.blockId} data={block.data} actions={block.actions} onAction={onAction} />;
       })}
     </div>
   );

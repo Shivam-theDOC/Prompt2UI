@@ -9,7 +9,7 @@ const ChatPage: React.FC = () => {
   const [isTyping, setIsTyping] = useState(false);
   const { response, send } = useChat();
 
-  const sendChatMessage = async () => {
+  const sendChatMessage = async (payload: any) => {
     if (!input.trim()) return;
 
     const userMessage: Message = {
@@ -23,7 +23,7 @@ const ChatPage: React.FC = () => {
     setIsTyping(true);
 
     try {
-      await send(input);
+      await send(payload);
 
       console.log("Received response:", response);
 
@@ -48,10 +48,17 @@ const ChatPage: React.FC = () => {
     }
   };
 
+  const handleAction = (action: any) => {
+    console.log("Action triggered:", action);
+    if (action.type === "FLOW_NEXT") {
+      sendChatMessage({actionType: action.type, payload: action.payload});    
+      };
+  };
+
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      sendChatMessage();
+       sendChatMessage({actionType: action.type, payload: action.payload});
     }
   };
 
@@ -92,7 +99,7 @@ const ChatPage: React.FC = () => {
               {message.role === "user" ? (
                 <p>{message.content}</p>
               ) : message.response ? (
-                <AIResponseRenderer response={message.response} />
+                <AIResponseRenderer response={message.response} onAction={handleAction} />
               ) : (
                 <p>{message.content}</p>
               )}

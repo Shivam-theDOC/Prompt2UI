@@ -4,6 +4,7 @@ export interface UIBlock {
   blockId: string;
   type: UIBlockType;
   data: any;
+  actions?: any[];
 }
 
 export interface StructuredUIResponse {
