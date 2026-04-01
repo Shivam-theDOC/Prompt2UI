@@ -4,8 +4,8 @@ import { ActionButtons } from '../common/ActionButtons';
 
 interface TextBlockProps {
   data: TextBlockData;
-  actions?: any[];
-  onAction?: (action: any) => void;
+  actions: any[];
+  onAction: (action: any) => void;
 }
 
 const TextBlock: React.FC<TextBlockProps> = ({ data, actions, onAction }) => {

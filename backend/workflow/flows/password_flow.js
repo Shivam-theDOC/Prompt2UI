@@ -1,22 +1,21 @@
 const { planUi } = require("../../ui_planner/planner");
-const policy = require("../../policies/passwordPolicy");
+const policy = require("../../services/policies/policyService");
+const executor = require("../executor");
 
-exports.handleStep = (session, input) => {
+exports.handleStep =async (session, input) => {
   switch (session.step) {
     case "START":
-      session.step = "SHOW_POLICY";
+      session.step = "SHOW_FORM";
       return {
         session,
         response: planUi([
           {
             resultType: "text",
-            text: policy.getPolicy("password_policy"),
+            text: JSON.stringify(policy.getPolicy("password_policy")),
           },
           {
-            type: "TEXT",
-            data: {
-              content: "Still need help?",
-            },
+            resultType: "text",
+            text: "Still need help?",
             actions: [
               {
                 label: "Yes",
@@ -33,15 +32,8 @@ exports.handleStep = (session, input) => {
 
       return {
         session,
-        response: planUi([
-          {
-            type: "TEXT",
-            data: {
-              content: "Password updated successfully!"
-            }
-          }
-        ])
-      }
+        response: await executor.handleFlow(input, "FLOW_PASSWORD")
+      };
 
     default:
       return {

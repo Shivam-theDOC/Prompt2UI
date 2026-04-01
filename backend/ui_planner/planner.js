@@ -1,36 +1,41 @@
-function planUi(result) {
-  const { resultType, text, data } = result || {};
-
-  if (resultType === 'comparison') {
-    return {
-      ui: [
-        { blockId: 'text', type: 'TEXT', data: { content: text || 'Comparison result' } },
-        { blockId: 'comparison', type: 'TABLE', data: data || {} }
-      ]
-    };
-  }
-
-  if (resultType === 'documents') {
-    return {
-      ui: [
-        { blockId: 'docs', type: 'CARD_LIST', data: data || {} }
-      ]
-    };
-  }
-
-  if (resultType === 'form') {
-    return {
-      ui: [
-        { blockId: 'form', type: 'FORM', data: data || {} }
-      ]
-    };
-  }
-
+function planUi(input) {
+  const results = Array.isArray(input) ? input : [input];
 
   return {
-    ui: [
-      { blockId: 'text', type: 'TEXT', data: { content: text || 'Response' } }
-    ]
+    ui: results.map((result, index) => {
+      const { resultType, text, data, actions } = result || {};
+
+      if (resultType === "comparison") {
+        return {
+          blockId: `comparison_${index}`,
+          type: "TABLE",
+          data: data || {}, 
+        };
+      }
+
+      if (resultType === "documents") {
+        return {
+          blockId: `docs_${index}`,
+          type: "CARD_LIST",
+          data: data || {},
+        };
+      }
+
+      if (resultType === "form") {
+        return {
+          blockId: `form_${index}`,
+          type: "FORM",
+          data: data || {},
+        };
+      }
+
+      return {
+        blockId: `text_${index}`,
+        type: "TEXT",
+        data: { content: text || "Response" },
+        actions: actions || [],
+      };
+    }),
   };
 }
 

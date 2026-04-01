@@ -7,9 +7,9 @@ const ChatPage: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const { response, send } = useChat();
+  const { send } = useChat();
 
-  const sendChatMessage = async (payload: any) => {
+  const sendChatMessage = async () => {
     if (!input.trim()) return;
 
     const userMessage: Message = {
@@ -23,14 +23,12 @@ const ChatPage: React.FC = () => {
     setIsTyping(true);
 
     try {
-      await send(payload);
-
-      console.log("Received response:", response);
+      const response = await send(input);
 
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "ai",
-        response: response,
+        response:response,
       };
 
       setMessages((prev) => [...prev, aiMessage]);
@@ -48,17 +46,22 @@ const ChatPage: React.FC = () => {
     }
   };
 
-  const handleAction = (action: any) => {
-    console.log("Action triggered:", action);
-    if (action.type === "FLOW_NEXT") {
-      sendChatMessage({actionType: action.type, payload: action.payload});    
+  const handleAction = async (action: any) => {
+    if (action.actionType === "FLOW_NEXT") {
+     const response= await send({actionType: action.actionType, payload: action.payload});
+      const aiMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: "ai",
+        response:response,
       };
+      setMessages((prev) => [...prev, aiMessage]);
+    };
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-       sendChatMessage({actionType: action.type, payload: action.payload});
+       sendChatMessage();
     }
   };
 
