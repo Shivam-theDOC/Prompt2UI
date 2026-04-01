@@ -12,6 +12,8 @@ const sendMessage = async (input: string) => {
   });
   const data: StructuredUIResponse = await response.json();
 
+  console.log("Received response from server:", data);
+
   return data;
 };
 

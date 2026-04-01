@@ -23,11 +23,7 @@ app.post("/chat", async (req, res) => {
 
     const planner = await routeMessage(userId, message);
 
-    console.log("Planner output:", planner);
-
     const response = build(planner.response?.ui || planner.ui || []);
-
-    console.log("Final response to client:", response);
 
     return res.json(response);
   } catch (error) {

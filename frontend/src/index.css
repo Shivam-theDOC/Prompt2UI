@@ -101,6 +101,7 @@ code {
 .message-history {
   flex: 1;
   overflow-y: auto;
+  height: 100%;
   padding: var(--spacing-md) var(--spacing-lg);
   background-color: var(--background-color);
   display: flex;
@@ -111,12 +112,36 @@ code {
 .message {
   display: flex;
   margin-bottom: var(--spacing-sm);
-  animation: fadeIn 0.3s ease-in;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+.message.popin-right {
+  animation: popInFromRight 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.message.popin-left {
+  animation: popInFromLeft 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes popInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(60px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes popInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-60px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
 }
 
 .user-message {

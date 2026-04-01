@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import AIResponseRenderer from "../components/AIResponseRenderer";
 import { useChat } from "../hooks/useChat";
 import { Message } from "../types";
@@ -7,6 +7,7 @@ const ChatPage: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   const { send } = useChat();
 
   const sendChatMessage = async () => {
@@ -28,7 +29,7 @@ const ChatPage: React.FC = () => {
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "ai",
-        response:response,
+        response: response,
       };
 
       setMessages((prev) => [...prev, aiMessage]);
@@ -48,22 +49,38 @@ const ChatPage: React.FC = () => {
 
   const handleAction = async (action: any) => {
     if (action.actionType === "FLOW_NEXT") {
-     const response= await send({actionType: action.actionType, payload: action.payload});
+      const response = await send({
+        actionType: action.actionType,
+        payload: action.payload,
+      });
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "ai",
-        response:response,
+        response: response,
       };
       setMessages((prev) => [...prev, aiMessage]);
-    };
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-       sendChatMessage();
+      sendChatMessage();
     }
   };
+
+  useLayoutEffect(() => {
+  if (
+    containerRef.current &&
+    messages.length > 0 &&
+    messages[messages.length - 1].role === "ai"
+  ) {
+    setTimeout(() => {
+      containerRef.current!.scrollTop =
+        containerRef.current!.scrollHeight;
+    }, 100);
+  }
+}, [messages]);
 
   return (
     <div className="chat-container">
@@ -72,7 +89,7 @@ const ChatPage: React.FC = () => {
         <p>Intelligent chatbot with structured UI responses</p>
       </div>
 
-      <div className="message-history">
+      <div className="message-history" ref={containerRef}>
         {messages.length === 0 && (
           <div className="welcome-message">
             <div className="ai-message">
@@ -97,12 +114,18 @@ const ChatPage: React.FC = () => {
         )}
 
         {messages.map((message) => (
-          <div key={message.id} className={`message ${message.role}-message`}>
+          <div
+            key={message.id}
+            className={`message ${message.role}-message ${message.role === "user" ? "popin-right" : "popin-left"}`}
+          >
             <div className="message-bubble">
               {message.role === "user" ? (
                 <p>{message.content}</p>
               ) : message.response ? (
-                <AIResponseRenderer response={message.response} onAction={handleAction} />
+                <AIResponseRenderer
+                  response={message.response}
+                  onAction={handleAction}
+                />
               ) : (
                 <p>{message.content}</p>
               )}

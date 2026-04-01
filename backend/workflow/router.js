@@ -6,7 +6,7 @@ exports.routeMessage = (userId, message) => {
 
   const existingFlow = flowManager.getSession(userId);
 
-  if (existingFlow ) {
+  if (existingFlow) {
     if (existingFlow.step !== "DONE") {
     return flowManager.handleFlow(userId, message);
   }
